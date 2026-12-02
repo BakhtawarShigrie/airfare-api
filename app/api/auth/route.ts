@@ -105,27 +105,30 @@ export async function POST(req: NextRequest) {
     ).replace(/\/+$/, "");
 
     const rawWs =
-      cleanEnvVal(process.env.API_WSS_ENDPOINT) || "wss://pp-api.aiqs.link/message";
+      cleanEnvVal(process.env.API_WSS_ENDPOINT) ||
+      "wss://pp-api.aiqs.link/message";
     const wsUrl = rawWs.replace(/\/+$/, "").endsWith("/message")
       ? rawWs.replace(/\/+$/, "")
       : `${rawWs.replace(/\/+$/, "")}/message`;
 
     const clientId =
-      cleanEnvVal(body.clientId) || cleanEnvVal(process.env.API_CLIENT_ID);
+      cleanEnvVal(body.clientId) ||
+      cleanEnvVal(process.env.API_CLIENT_ID) ||
+      cleanEnvVal(process.env.NEXT_PUBLIC_API_CLIENT_ID);
     const username =
-      cleanEnvVal(body.username) || cleanEnvVal(process.env.API_USERNAME);
+      cleanEnvVal(body.username) ||
+      cleanEnvVal(process.env.API_USERNAME) ||
+      cleanEnvVal(process.env.NEXT_PUBLIC_API_USERNAME);
     const password =
-      cleanEnvVal(body.password) || cleanEnvVal(process.env.API_PASSWORD);
+      cleanEnvVal(body.password) ||
+      cleanEnvVal(process.env.API_PASSWORD) ||
+      cleanEnvVal(process.env.NEXT_PUBLIC_API_PASSWORD);
 
     const publicEnv = {
       authBaseUrl,
       restBaseUrl,
       wsUrl,
-      hasEnvCredentials: Boolean(
-        process.env.API_CLIENT_ID &&
-          process.env.API_USERNAME &&
-          process.env.API_PASSWORD
-      ),
+      hasEnvCredentials: Boolean(clientId && username && password),
     };
 
     if (!clientId || (action === "signin" && (!username || !password))) {
@@ -135,7 +138,7 @@ export async function POST(req: NextRequest) {
           status: 400,
           durationMs: Date.now() - startedAt,
           error:
-            "Missing API_CLIENT_ID / API_USERNAME / API_PASSWORD in server runtime. Restart 'npm run dev' after editing .env.local.",
+            "Missing API_CLIENT_ID / API_USERNAME / API_PASSWORD on Vercel. Ensure they are enabled for Production & Preview, then click Redeploy in Vercel Dashboard (or enter them in 'Hub & Creds').",
           publicEnv,
         },
         { status: 400 }
